@@ -30,6 +30,7 @@
 #define TEMP_HYST_CC   50    /* centésimas de °C: se rearma al bajar de TEMP_ALERT_C - 0,5    */
 #define SENS_CAND_N    8u    /* candidatos de SENS_INT en axi_gpio_1: Pmod JA (02_build_bd.tcl) */
 #define SENS_BIT_NONE  0xFFu /* pin no detectado                                            */
+extern volatile u8 temp_alert_req;    /* 1 = la temperatura llegó a TEMP_ALERT_C   */
 
 /* ---- isr_handler.c: GIC, timers AXI y relojes -------------------------------------- */
 int  isr_init(GameCtx *ctx);              /* 0 = OK. Deja las interrupciones habilitadas */

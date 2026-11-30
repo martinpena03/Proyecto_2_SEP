@@ -39,7 +39,6 @@ struct GameCtx {
     u8   name_pos;                  /* letra que se está editando (0..2)              */
     u8   name_entry;                /* 1 = el puntaje entra al top 5 y falta el nombre */
     s8   rec_pos;                   /* posición del récord recién guardado (-1 = no)  */
-    u8   encore_cnt;                /* frames seguidos con grito                      */
     u8   count_shown;               /* última cifra de la cuenta 3-2-1 anunciada      */
     u8   redraw_seq;                /* cambia cuando hay que redibujar toda la pantalla */
     int  cfg_status;                /* resultado del último debouncer_init            */

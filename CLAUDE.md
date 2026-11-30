@@ -17,7 +17,7 @@ un juego de ritmo estilo DDR / Guitar Hero sobre una **Zybo Z7-10** (Zynq-7010) 
 - **S1** = OK, **S2** = atrás / pausa, **JOY_SEL** = música ON/OFF (silencio enclavado).
 - Sacudir la placa (acelerómetro) activa el *star power* (puntaje ×2) cuando la barra está llena.
 - El sensor de luz OPT3001 cambia entre **modo claro y modo oscuro** (LEDs LD0–LD3 y paleta).
-- El micrófono mide el público (*encore* en GAME OVER). No está en el avance.
+- El micrófono mide el ruido del público (indicador del HUD). No hay bonus *encore*.
 - La melodía suena por el **buzzer** con PWM del TTC0. Las canciones y los récords van en la
   microSD (en el avance: canciones embebidas en el `.elf` y récords en RAM).
 
@@ -97,7 +97,10 @@ Interrupciones (`IRQ_F2P` → GIC): 61 `axi_timer_0`, 62 `axi_timer_1`, 63 `Debo
 Bucle de `main` (`sw/src/main.c`): inicializa todo y luego repite `temp_task()`,
 `theme_task()`, `motion_task()`, `btn_task()`, `audio_user_mute_task()`, `console_poll()` y,
 cada 30 ms (`frame_flag`), un paso de la FSM (`fsm_step(ctx, ev)` con un evento de
-`ui_pop()` o de la consola), `render_frame()` y `console_frame()`.
+`ui_pop()` o de la consola), `render_frame()` y `console_frame()`. Si `temp_task()` levantó
+`temp_alert_req` (TMP006 en `TEMP_ALERT_C`), ese frame el evento es `UI_TEMP_ALERT`, que en
+PLAY o PAUSE devuelve al menú. Es una bandera y no `ui_push()`, porque la cola de eventos
+solo la llenan las ISR.
 
 Máquina de estados (`FsmState` en `interfaces.h`): `ST_INIT → ST_MENU → (ST_LEVEL → ST_PLAY ⇄
 ST_PAUSE → ST_GAMEOVER) | ST_RECORDS | ST_CONFIG`. En PLAY suena la melodía de la canción;
@@ -171,7 +174,7 @@ IP `debouncer_axi` (AXI4-Lite, base `XPAR_DEBOUNCER_IP_BASEADDR`):
 | `joystick_aconditioner_logic.c` | detector portable de dirección con eje dominante e histéresis (`joy_detect()`) |
 | `accelerometer_aconditioner.c` (Accelerometer_aconditioner) | calibración, detección de sacudida → `UI_POWER_UP_ENABLE` |
 | `light_aconditioner.c` (Light_aconditioner) | OPT3001: comparador de ventana, `light_level` (lux), `light_mode_current()` |
-| `temperature_aconditioner.c` (Temperature_aconditioner) | TMP006 por I²C, búsqueda del pin DRDY, aviso al llegar a `TEMP_ALERT_C` |
+| `temperature_aconditioner.c` (Temperature_aconditioner) | TMP006 por I²C, búsqueda del pin DRDY; al llegar a `TEMP_ALERT_C` avisa por UART y levanta `temp_alert_req` (vuelta al menú) |
 | `state_machine.c/.h` (State_Machine) | FSM, `GameCtx`, `game_on_off()`, textos de cada estado por consola, `fsm_apply_cfg()` |
 | `game_manager.c` (Game Manager) | juzga golpes (`HIT_WIN_MS`), puntaje, racha, star power, rock meter, fin de partida |
 | `sd_manager.c` (SD_Manager) | FatFs sobre SDIO0: carga `SONGn.SHC` y lee/escribe `RECORDS.TXT`; sin tarjeta usa los charts embebidos y deja los récords en RAM |
@@ -216,8 +219,9 @@ Después de un cambio en `sw/src/` corre siempre los tests y `build_app.sh debug
 el hardware, regenera `hw/export/sephero.xsa`, vuelve a correr `vitis_platform.tcl` y, si
 corresponde, `make_boot.sh` (el `BOOT.bin` versionado queda desactualizado si no).
 
-Consola UART (115200 8N1): `1` OK, `2` atrás, `u`/`j` cursor, `k` star power, `p` autoplay,
-`s` estado, `o` sensor de luz, `d` IP, `t` interrupciones, `T` buzzer, `h` ayuda.
+Consola UART (115200 8N1): `1` OK, `2` atrás, `u`/`j` cursor, `k` star power,
+`c` alerta de temperatura, `p` autoplay, `s` estado, `o` sensor de luz, `d` IP,
+`t` interrupciones, `T` buzzer, `h` ayuda.
 
 ## 6. Estado y pendientes conocidos
 

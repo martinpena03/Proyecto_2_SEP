@@ -156,7 +156,6 @@ extern const Note JINGLE_LOSE[];  extern const u16 JINGLE_LOSE_N;
 extern const Note SFX_COUNT[];    extern const u16 SFX_COUNT_N;
 extern const Note SFX_GO[];       extern const u16 SFX_GO_N;
 extern const Note SFX_STAR[];     extern const u16 SFX_STAR_N;
-extern const Note SFX_ENCORE[];   extern const u16 SFX_ENCORE_N;
 
 /* ====================================================================== */
 /* SD: sd_manager.c = FatFs (no portable), sd_manager_formats.c = formatos (portable) */

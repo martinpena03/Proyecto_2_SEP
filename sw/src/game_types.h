@@ -59,11 +59,6 @@ typedef int32_t  s32;
 #define JOY_SETTLE_N      3u       /* muestras de espera antes de decidir la dirección   */
 #define UI_Q_LEN          8u       /* cola de eventos de interfaz (potencia de 2)        */
 
-#define ENCORE_WIN_MS     5000u    /* ventana del grito en GAME OVER                     */
-#define ENCORE_LEVEL      70u      /* nivel de público (0..100) que cuenta como grito    */
-#define ENCORE_FRAMES     3u       /* frames seguidos sobre ENCORE_LEVEL                 */
-#define ENCORE_BONUS_PCT  10u      /* +10 % del puntaje                                  */
-
 /* ------------------------------------------------------------------ */
 /* Tipos                                                              */
 /* ------------------------------------------------------------------ */
@@ -106,7 +101,6 @@ typedef struct {
     u8  judged[(MAX_NOTES + 7u) / 8u];   /* bitset: nota i ya juzgada               */
     u8  rcv_fx[N_LANES];       /* frames de destello que le quedan al receptor      */
     u8  rcv_fx_kind[N_LANES];  /* 1 = acierto, 2 = fallo                            */
-    u8  encore_done;
 } Game_status;
 
 typedef enum { RESULT_NONE = 0, RESULT_WIN = 1, RESULT_LOSE = 2 } GameResult;
@@ -126,7 +120,8 @@ typedef struct {
 
 /* Eventos de interfaz. Las flechas del juego NO pasan por aquí (van a la cola de Hit_signal). */
 typedef enum {
-    UI_NONE = 0, UI_OK, UI_BACK, UI_UP, UI_DOWN, UI_POWER_UP_ENABLE
+    UI_NONE = 0, UI_OK, UI_BACK, UI_UP, UI_DOWN, UI_POWER_UP_ENABLE,
+    UI_TEMP_ALERT              /* el TMP006 llegó a TEMP_ALERT_C: JUEGO o PAUSA -> MENÚ */
 } UiEvent;
 
 /* Macros de apoyo para el bitset judged[] (AC2). */

@@ -24,8 +24,10 @@
  * temp_task(), desde main, lee la temperatura por I2C (el I2C nunca se usa en una ISR).
  * Si ningún candidato sigue a DRDY no hay interrupción de temperatura y se avisa por UART.
  *
- * Alarma: imprime la temperatura una vez al llegar a TEMP_ALERT_C (parámetro en hw.h) y
- * se rearma cuando baja de TEMP_ALERT_C - TEMP_HYST_CC / 100 (histéresis de 0,5 °C).
+ * Alarma: al llegar a TEMP_ALERT_C (parámetro en hw.h) imprime la temperatura una vez y
+ * levanta temp_alert_req; main la convierte en el evento UI_TEMP_ALERT, que en JUEGO o
+ * PAUSA devuelve al menú. Se rearma cuando baja de TEMP_ALERT_C - TEMP_HYST_CC / 100
+ * (histéresis de 0,5 °C).
  */
 #include "xil_printf.h"
 #include "xiic.h"
@@ -52,6 +54,7 @@ static const char *const SENS_CAND_NAME[SENS_CAND_N] = {
 static int g_tmp_ok;
 static u8  g_alerted;
 static s32 g_last_cc;
+volatile u8 temp_alert_req;          /* 1 = la temperatura llegó a TEMP_ALERT_C (lo baja main) */
 
 const char *sens_cand_name(u8 bit)
 {
@@ -164,6 +167,7 @@ void temp_task(void)
     lim = (s32)TEMP_ALERT_C * 100;
     if (!g_alerted && t >= lim) {
         g_alerted = 1;
+        temp_alert_req = 1;              /* main lo convierte en UI_TEMP_ALERT */
         xil_printf("\r\n*** [AO2] Temperatura = "); print_cc(t);
         xil_printf(" C (llego a %d C) ***  fuente: DRDY del TMP006 -> axi_gpio_1 (GIC 64), irq #%d\r\n",
                    TEMP_ALERT_C, (int)g_tmp_irq);

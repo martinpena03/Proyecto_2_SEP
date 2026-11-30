@@ -103,7 +103,7 @@ static struct {
     Vis vis[MAX_VIS];
     u8  nvis;
     /* menús */
-    u8  cursor, name_pos, msg;
+    u8  cursor, name_pos;
     char name[4];
 } rc;
 
@@ -542,8 +542,7 @@ static void render_gameover(const GameCtx *ctx, int full)
     char b[24];
     char *q;
     u32 total = (u32)gs->hits + gs->misses;
-    u32 t_in = clock_sys_ms() - ctx->t_state;
-    u8  msg, i;
+    u8  i;
 
     if (full) {
         lcd_fill(0, 0, LCD_W, LCD_H, p->bg);
@@ -567,17 +566,6 @@ static void render_gameover(const GameCtx *ctx, int full)
             }
             footer(p, "S1: menu");
         }
-    }
-
-    /* Línea del encore: 0 = nada, 1 = "GRITA!" (parpadea), 2 = bonus conseguido. */
-    if (gs->encore_done)                               msg = 2;
-    else if (t_in <= ENCORE_WIN_MS && gs->score > 0u && ctx->rec_pos < 0)  msg = ((frame_no >> 3) & 1u) ? 1u : 3u;
-    else                                               msg = 0;
-    if (full || msg != rc.msg) {
-        lcd_fill(8, 72, 120, 85, p->bg);
-        if (msg == 1u)      text_center(73, "GRITA!", &Font12, C_ORANGE, p->bg);
-        else if (msg == 2u) text_center(73, "ENCORE +10%", &Font12, C_ORANGE, p->bg);
-        rc.msg = msg;
     }
 
     /* Iniciales: la letra en edición va con los colores invertidos. */

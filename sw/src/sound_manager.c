@@ -68,10 +68,6 @@ const Note SFX_STAR[]   = {                                          /* star pow
     { 180, IZQ, N_C7, 55 }, { 240, IZQ, N_E7, 80 },
 };
 const u16  SFX_STAR_N   = (u16)(sizeof(SFX_STAR) / sizeof(SFX_STAR[0]));
-const Note SFX_ENCORE[] = {                                          /* bonus encore */
-    { 0, IZQ, N_G6, 75 }, { 80, IZQ, N_C7, 75 }, { 160, IZQ, N_E7, 75 }, { 240, IZQ, N_G7, 160 },
-};
-const u16  SFX_ENCORE_N = (u16)(sizeof(SFX_ENCORE) / sizeof(SFX_ENCORE[0]));
 
 /* Deja el secuenciador detenido y fija el volumen (0..100 %). */
 void buzzer_init(Buzzer_t *bz, u8 vol)

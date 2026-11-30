@@ -207,7 +207,6 @@ static void enter_state(GameCtx *ctx, FsmState ns)
         ctx->name[0] = 'A'; ctx->name[1] = 'A'; ctx->name[2] = 'A'; ctx->name[3] = '\0';
         ctx->name_pos   = 0;
         ctx->rec_pos    = -1;
-        ctx->encore_cnt = 0;
         ctx->name_entry = (u8)score_qualifies(ctx, ctx->game_status.score);
         break;
     default:
@@ -343,6 +342,12 @@ void fsm_step(GameCtx *ctx, UiEvent ev)
         } else if (ev == UI_BACK) {
             enter_state(ctx, ST_PAUSE);
             break;
+        } else if (ev == UI_TEMP_ALERT) {                                     /* TMP006 */
+            uart_hal_puts("   [PLAY] temperatura alta: vuelta al menu\r\n");
+            game_on_off(0);
+            buzzer_stop(&ctx->bz);
+            enter_state(ctx, ST_MENU);
+            break;
         }
 
 
@@ -365,6 +370,11 @@ void fsm_step(GameCtx *ctx, UiEvent ev)
         if (ev == UI_UP)        ctx->cursor = (u8)((ctx->cursor + PAUSE_ITEMS - 1u) % PAUSE_ITEMS);
         else if (ev == UI_DOWN) ctx->cursor = (u8)((ctx->cursor + 1u) % PAUSE_ITEMS);
         else if (ev == UI_BACK) resume_game(ctx);
+        else if (ev == UI_TEMP_ALERT) {                  /* TMP006: el reloj ya está detenido */
+            uart_hal_puts("   [PAUSE] temperatura alta: vuelta al menu\r\n");
+            buzzer_stop(&ctx->bz);
+            enter_state(ctx, ST_MENU);
+        }
         else if (ev == UI_OK) {
             if (ctx->cursor == 0u)      resume_game(ctx);              /* Continuar */
             else if (ctx->cursor == 1u) start_game(ctx);               /* Reiniciar */
@@ -377,21 +387,6 @@ void fsm_step(GameCtx *ctx, UiEvent ev)
 
     /* GAMEOVER */
     case ST_GAMEOVER:
-        /* Bonus un grito sube puntaje por 5seg*/
-        if (!ctx->game_status.encore_done && ctx->rec_pos < 0 && (now_sys - ctx->t_state) <= ENCORE_WIN_MS) {
-            if (ctx->game_status.crowd_noise >= ENCORE_LEVEL) {
-                if (++ctx->encore_cnt >= ENCORE_FRAMES) {
-                    ctx->game_status.score += ctx->game_status.score * ENCORE_BONUS_PCT / 100u;
-                    ctx->game_status.encore_done = 1;
-                    buzzer_play_sfx(&ctx->bz, SFX_ENCORE, SFX_ENCORE_N);
-                    ctx->name_entry = (u8)score_qualifies(ctx, ctx->game_status.score);
-                    ctx->redraw_seq++;
-                }
-            } else {
-                ctx->encore_cnt = 0;
-            }
-        }
-
         if (ctx->name_entry) {                       /* ingreso de iniciales*/
             char *c = &ctx->name[ctx->name_pos];
             if (ev == UI_UP)        *c = (char)((*c == 'Z') ? 'A' : *c + 1);

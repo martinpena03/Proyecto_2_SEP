@@ -143,10 +143,15 @@ int main(void)
         if (frame_flag) {                        /* cada 30 ms (axi_timer_1)          */
             UiEvent ev;
             frame_flag = 0;
-            ev = ui_pop();
-            if (ev == UI_NONE) ev = console_pop_event();
+            if (temp_alert_req) {                /* alarma del TMP006: prioridad      */
+                temp_alert_req = 0;
+                ev = UI_TEMP_ALERT;
+            } else {
+                ev = ui_pop();
+                if (ev == UI_NONE) ev = console_pop_event();
+            }
             fsm_step(&ctx, ev);
-            render_frame(&ctx);                  /* LCD: flecha del Demo           */
+            render_frame(&ctx);
             console_frame(&ctx);
         }
     }

@@ -86,7 +86,7 @@ carril cuando la nota pasa sobre su receptor. El buzzer toca la melodía de la c
 | Racha y barra de poder | `STAR_STREAK` (10) aciertos seguidos llenan la barra |
 | Star power | Barra llena + **sacudir la placa** (acelerómetro) → 20 s con ×2. Todas las notas y los bordes de la pista se ponen **azules** |
 | Rock meter | Acierto +1, fallo −2. Llega a 0 → GAME OVER (derrota) |
-| Público | Nivel del **micrófono** en el HUD. Un grito en la pantalla final da el **bonus encore** |
+| Público | Nivel del **micrófono** en el HUD |
 | Tema visual | **Sensor de luz** OPT3001 por interrupción: poca luz → fondo negro; mucha luz → fondo blanco |
 | Menús | **Joystick** ↕ para navegar, **S1** (o JOY_SEL) = OK y **S2** = atrás/pausa. Los tres botones pasan por el **IP propio** de antirrebote |
 | Configuración | Por **consola UART**: `DEB_MS` y `BTN_MASK` (configuran el IP propio), `JOY_UMBRAL` y `UMBRAL_SHAKE` |
@@ -936,10 +936,6 @@ typedef struct {
 #define JOY_HIST          80u       /* vuelve a centro bajo JOY_UMBRAL - JOY_HIST        */
 #define HIT_Q_LEN         16u       /* potencia de 2 */
 #define UI_Q_LEN          8u        /* potencia de 2 */
-#define ENCORE_WIN_MS     5000u     /* ventana del grito en GAME OVER                    */
-#define ENCORE_LEVEL      70u       /* nivel de público (0..100) que cuenta como grito   */
-#define ENCORE_FRAMES     3u        /* frames seguidos sobre ENCORE_LEVEL                */
-#define ENCORE_BONUS_PCT  10u       /* +10 % del puntaje                                 */
 
 typedef enum { STAR_CHARGING = 0, STAR_READY = 1, STAR_ACTIVE = 2 } StarPhase;
 
@@ -958,7 +954,6 @@ typedef struct {
     u8  judged[(MAX_NOTES + 7u) / 8u];   /* bitset: nota i ya juzgada               */
     u8  rcv_fx[N_LANES];       /* frames de destello del receptor                   */
     u8  rcv_fx_kind[N_LANES];  /* 1 = acierto, 2 = fallo                            */
-    u8  encore_done;
 } Game_status;
 
 typedef enum { RESULT_NONE = 0, RESULT_WIN = 1, RESULT_LOSE = 2 } GameResult;
@@ -1445,8 +1440,8 @@ el osciloscopio o el ILA que T14 entrega la frecuencia pedida.
   `cur_f`. Al terminar: `loop` ⇒ `idx = 0, t_ms = 0`; si no, `playing = 0` y silencio.
 - `buzzer_stop(bz)`: `playing = 0` y `buzzer_tone(bz, 0, 0)`.
 - **Jingles** (`const Note[]` en `sound_manager.c`): `JINGLE_MENU` (4 compases en loop),
-  `JINGLE_WIN`, `JINGLE_LOSE`, `SFX_COUNT` (beep corto de 1 kHz para el 3-2-1), `SFX_STAR`
-  (arpegio ascendente) y `SFX_ENCORE`. Los SFX se tocan como jingle sin loop y luego se
+  `JINGLE_WIN`, `JINGLE_LOSE`, `SFX_COUNT` (beep corto de 1 kHz para el 3-2-1) y `SFX_STAR`
+  (arpegio ascendente). Los SFX se tocan como jingle sin loop y luego se
   retoma la canción.
 
 **Rango útil:** un buzzer pasivo suena mejor entre ~1 y 4 kHz. El generador de charts transpone
@@ -1574,7 +1569,6 @@ struct GameCtx {
     u8  result;                 /* GameResult                                    */
     u32 t_state;                /* clock_sys_ms() al entrar al estado            */
     u8  name[3], name_pos, name_entry;   /* ingreso de iniciales al top 5        */
-    u8  encore_cnt;
     volatile u8 frame_flag;
     u8  redraw;                 /* 1 = redibujar la pantalla completa            */
 };
@@ -1595,7 +1589,7 @@ Transiciones de la página 3:
 | `ST_LEVEL` | lista de canciones (SONG1; SONG2 si existe), con nombre, BPM y récord; preview con `buzzer_play_jingle(primeras 8 notas, loop)` | UP/DOWN: elegir · OK: `sd_load_song` → (OK) `game_reset`, `clock_song_set(0)`, `clock_song_run(1)`, `buzzer_play(&bz, &song)` → `ST_PLAY` (cuenta 3-2-1 durante el `LEADIN_MS`) · BACK → `ST_MENU` |
 | `ST_PLAY` | modo juego del joystick | cada frame: vaciar `hit_pop` → `game_judge_hit`; `game_update(now)`; copiar `theme` y `crowd`; SHAKE → `game_try_star_power` (si da 1: `SFX_STAR`) · BACK → `ST_PAUSE` · `game_is_over ≠ NONE` → `ST_GAMEOVER` |
 | `ST_PAUSE` | `clock_song_run(0)`; `buzzer_tone(0)`; `cursor = 0` | UP/DOWN · BACK u OK en Continuar → `clock_song_run(1)` → `ST_PLAY` · OK en Reiniciar → `game_reset`, `clock_song_set(0)`, `buzzer_play` → `ST_PLAY` · OK en Salir → `buzzer_stop` → `ST_MENU` |
-| `ST_GAMEOVER` | `clock_song_run(0)`; `result = game_is_over()`; jingle WIN/LOSE; `name_entry = entra_top5(score)` | primeros 5 s: si `crowd ≥ ENCORE_LEVEL` durante `ENCORE_FRAMES` frames y `!encore_done` → `score += score*ENCORE_BONUS_PCT/100`, `SFX_ENCORE` · con `name_entry`: UP/DOWN cambia la letra (A–Z), OK avanza; tras la 3.a letra inserta y llama `sd_save_records` · OK (sin entrada pendiente) → `ST_MENU` |
+| `ST_GAMEOVER` | `clock_song_run(0)`; `result = game_is_over()`; jingle WIN/LOSE; `name_entry = entra_top5(score)` | con `name_entry`: UP/DOWN cambia la letra (A–Z), OK avanza; tras la 3.a letra inserta y llama `sd_save_records` · OK (sin entrada pendiente) → `ST_MENU` |
 
 **En paralelo a todos los estados** (página 3): el tema CLARO ⇄ OSCURO cambia con la
 interrupción del OPT3001, sin pasar por la FSM.
@@ -1614,7 +1608,7 @@ cancelación); que `input_set_play_mode` se llame al entrar y salir de PLAY.
 | SELECCIÓN | joystick ↕, S1, S2 |
 | JUEGO | **joystick ← ↑ ↓ → (notas)**, acelerómetro, S2, micrófono (HUD) |
 | PAUSA | joystick ↕, S1, S2 |
-| GAME OVER | S1, micrófono (encore) |
+| GAME OVER | S1, joystick ↕ (iniciales) |
 
 `fsm_step(ctx, ev)` recibe **un** evento de UI por frame (`ui_pop()` en `main`). `UI_POWER_UP_ENABLE` solo
 importa en `ST_PLAY`. Las flechas del juego no pasan por la cola de UI: tienen la suya, con sello
@@ -1659,8 +1653,7 @@ azul de star power `0x341F`, gris borde `0x8410`, naranja `0xFD20`.
 (tabla top 5), CONFIG ("Configure por consola" + valores actuales), SELECCIÓN (nombre, BPM y
 récord), JUEGO (layout de arriba; los primeros 3 s, cuenta "3-2-1" en grande sobre la pista),
 PAUSA (recuadro centrado con Continuar · Reiniciar · Salir sobre la pista congelada) y GAME OVER
-("VICTORIA"/"DERROTA", puntaje, % de aciertos, racha máxima, récord, aviso "¡GRITA!" durante la
-ventana del encore e iniciales).
+("VICTORIA"/"DERROTA", puntaje, % de aciertos, racha máxima, récord e iniciales).
 
 #### 9.5.2 Estrategia de dibujo (obligatoria)
 
@@ -1935,7 +1928,7 @@ Orden crítico: E1 → E2 → E3 (el control del juego) → E4 (AO3). E5 se pued
 
 | Act. | Qué exige el enunciado | Dónde se cumple | Cómo se demuestra |
 |---|---|---|---|
-| **AO1** | Pantalla dinámica + ≥ 3 periféricos de la Booster (luz, temperatura, acelerómetro, micrófono) + modificar ≥ 2 registros | Screen Manager (`screen_manager.c`: pista ← ↑ ↓ → con receptores y notas-flecha, puntaje, barra de poder, rock meter); acelerómetro (star power); luz (tema); micrófono (público y encore); OPT3001 `CONFIG`, `LOW_LIMIT`, `HIGH_LIMIT` | Partida en vivo; sacudir ⇒ star power; tapar el sensor ⇒ cambia el tema; gritar ⇒ sube el indicador de público; log UART de los registros escritos y releídos |
+| **AO1** | Pantalla dinámica + ≥ 3 periféricos de la Booster (luz, temperatura, acelerómetro, micrófono) + modificar ≥ 2 registros | Screen Manager (`screen_manager.c`: pista ← ↑ ↓ → con receptores y notas-flecha, puntaje, barra de poder, rock meter); acelerómetro (star power); luz (tema); micrófono (público); OPT3001 `CONFIG`, `LOW_LIMIT`, `HIGH_LIMIT` | Partida en vivo; sacudir ⇒ star power; tapar el sensor ⇒ cambia el tema; gritar ⇒ sube el indicador de público; log UART de los registros escritos y releídos |
 | **AO2** | ≥ 2 interrupciones de timers de Vivado + 1 interrupción del sensor de luz o temperatura | `axi_timer_0` (1 ms: reloj y buzzer), `axi_timer_1` (2 ms: joystick; acelerómetro y mic cada 10 ms; frames), INT del OPT3001 → `axi_gpio_1` → GIC 64 | Mostrar `isr_init` y el BD; el tema cambia por interrupción (log `[OPT]`) |
 | **AO3** | IP propio que interactúa con un periférico y con el procesador; init con punteros; parámetros desde la consola UART | `Debouncer_IP` (S1, S2, JOY_SEL; AXI4-Lite; irq); `debouncer_init(Debouncer *dev, const DebCfg *cfg)`; `uart_config.c` (DEB_MS, BTN_MASK) | Configurar DEB_MS/BTN_MASK por consola y comprobarlo en los menús y en el ILA |
 | **AC1** | Máquina de estados | `state_machine.c` (8 estados + sub-FSM del star power) | Recorrer todos los estados en el video; tests de la FSM |

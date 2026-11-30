@@ -142,13 +142,12 @@ void test_fsm(void)
     CHECK(strstr(stub_uart_out, "[Jugando] quedan 0 s") == NULL);
     CHECK(strstr(stub_uart_out, "tiempo cumplido") != NULL);
 
-    /* Encore: grito sostenido dentro de los primeros 5 s => +10 %. */
+    /* Sin encore: el ruido del público en GAME OVER no cambia el puntaje. */
     {
         u32 sc = ctx.game_status.score;
         stub_crowd = 90;
-        frame(UI_NONE);  frame(UI_NONE);  CHECK(ctx.game_status.score == sc);
-        frame(UI_NONE);  CHECK(ctx.game_status.encore_done && ctx.game_status.score == sc + sc / 10u);
-        frame(UI_NONE);  CHECK(ctx.game_status.score == sc + sc / 10u);          /* una sola vez */
+        for (i = 0; i < 10; i++) frame(UI_NONE);
+        CHECK(ctx.game_status.score == sc && ctx.state == ST_GAMEOVER);
         stub_crowd = 0;
     }
 
@@ -172,6 +171,24 @@ void test_fsm(void)
     /* Pausa -> Salir. */
     frame(UI_OK);  frame(UI_OK);  frame(UI_BACK);  frame(UI_UP);  frame(UI_OK);
     CHECK(ctx.state == ST_MENU && stub_play_mode == 0);
+
+    /* Alerta de temperatura (TMP006 >= TEMP_ALERT_C) jugando: vuelta al menú, reloj
+     * detenido, joystick fuera del modo juego y sin GAME OVER ni récord. */
+    {
+        u8 nrec = ctx.n_rec;
+        stub_uart_out[0] = '\0';
+        frame(UI_OK);  frame(UI_OK);  CHECK(ctx.state == ST_PLAY);
+        for (i = 0; i < 20; i++) frame(UI_NONE);
+        frame(UI_TEMP_ALERT);
+        CHECK(ctx.state == ST_MENU && !stub_song_running && stub_play_mode == 0);
+        CHECK(ctx.n_rec == nrec && strstr(stub_uart_out, "[PLAY] temperatura alta") != NULL);
+    }
+    /* También desde la pausa. */
+    frame(UI_OK);  frame(UI_OK);  frame(UI_BACK);  CHECK(ctx.state == ST_PAUSE);
+    frame(UI_TEMP_ALERT);
+    CHECK(ctx.state == ST_MENU && !stub_song_running && stub_play_mode == 0);
+    /* En los menús no hace nada. */
+    frame(UI_TEMP_ALERT);  CHECK(ctx.state == ST_MENU);
 
     /* Los récords guardados se recuperan al arrancar de nuevo. */
     boot();

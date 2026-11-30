@@ -39,7 +39,7 @@ static void help(void)
 {
     xil_printf("\r\n--- consola del avance Sep Hero ---\r\n"
                " 1 OK (S1)   2 atras/pausa (S2)   u arriba   j abajo   JOY_SEL (placa) musica ON/OFF\r\n"
-               " k sacudida virtual   p autoplay on/off (en PLAY)\r\n"
+               " k sacudida virtual   c alerta de temperatura virtual   p autoplay on/off (en PLAY)\r\n"
                " s estado   o sensor de luz   d IP Debouncer_IP   t interrupciones   T buzzer\r\n");
 }
 
@@ -109,6 +109,7 @@ void console_poll(GameCtx *ctx)
     case 'u': g_inj = UI_UP; break;
     case 'j': g_inj = UI_DOWN; break;
     case 'k': g_inj = UI_POWER_UP_ENABLE; break;
+    case 'c': g_inj = UI_TEMP_ALERT; break;
     case 'p': g_auto = (u8)!g_auto; xil_printf("[AUTO] %d\r\n", g_auto); break;
     case 's': dump_status(ctx); break;
     case 'o': dump_opt(); break;
