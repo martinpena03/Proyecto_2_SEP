@@ -97,7 +97,7 @@ static struct {
     /* juego */
     u32 score;
     u16 hits;                  /* aciertos dibujados ("3/10")   */
-    u8  star_on, crowd_lvl, count, fx[N_LANES];
+    u8  star_on, count, fx[N_LANES];
     s16 pow_h, rock_h, prog_w;
     u16 pow_col, rock_col;
     Vis vis[MAX_VIS];

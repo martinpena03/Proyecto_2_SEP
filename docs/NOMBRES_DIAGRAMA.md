@@ -52,7 +52,7 @@ con los mismos nombres.
 
 El micrófono no se usa en el avance (no hay encore): desde `Diagrama_de_bloques_02_03` el
 diagrama ya no tiene `Microphone`, `audio`, `microphone`, `Microphone_aconditioner` ni
-`Crowd_noise`. En el código queda `sensors_crowd_noise()`, que devuelve 0.
+`Crowd_noise`, y el código tampoco (se quitaron `sensors_crowd_noise()` y el campo `crowd_noise`).
 
 Archivos de apoyo que no son bloques: `main.c`, `event_queues.c` (colas de `Btn_edges` y
 `Hit_signal` entre las ISR y main), `hw.h`, `interfaces.h`, `game_types.h` y los drivers del

@@ -5,20 +5,20 @@
  * Fuente: diseño propio (docs/MANUAL_IMPLEMENTACION.md §9.6). El orden de inicialización
  *   de ADC / I2C sigue el main.c del Proyecto_Base_Booster (LAB10).
  *
- * Todo se muestra por la UART y con los LEDs LD0..LD3. El LCD solo muestra la flecha que
- * hay que tocar en el nivel Demo (screen_manager.c); el joystick genera los golpes en
- * PLAY y cada flecha se imprime por consola.
+ * Todo se muestra por la UART, con los LEDs LD0..LD3 y en el LCD (menús y pista de 4
+ * carriles, screen_manager.c); el joystick genera los golpes en PLAY, mueve el cursor en
+ * los menús y cada flecha se imprime por consola.
  *   AO2: interrupciones de axi_timer_0/1 y del sensor de temperatura: el DRDY del TMP006
  *        llega a axi_gpio_1 (GIC 64) y se imprime la temperatura al llegar a
- *        TEMP_ALERT_C (29 °C, hw.h). Además, el acelerómetro se lee en la ISR de timer1
+ *        TEMP_ALERT_C (29 °C, hw.h); si hay partida, vuelve al menú (UI_TEMP_ALERT). Además, el acelerómetro se lee en la ISR de timer1
  *        ("Movimiento detectado") y el OPT3001 se revisa cada 200 ms ("Mucha luz").
  *   AO3: IP propio debouncer_axi (botones + LEDs del modo claro), configurado por UART
  *        con debouncer_init(Debouncer *, const DebCfg *).
  *   AC1: máquina de estados; cada estado se anuncia por consola.
- *   AC6: melodía del menú en el buzzer (TTC0). Parte en silencio; JOY_SEL la enciende
- *        o la apaga.
- * Los niveles solo existen en la máquina de estados (sin música): PLAY imprime
- * "Juego iniciado" y una cuenta regresiva de 20 s antes de pasar a GAMEOVER.
+ *   AC6: melodías del menú y de cada nivel en el buzzer (TTC0). Parte en silencio;
+ *        JOY_SEL la enciende o la apaga.
+ *   AC7: canciones y récords en la microSD (sd_manager.c) con respaldo embebido.
+ * PLAY imprime "Juego iniciado" y una cuenta regresiva de 20 s antes de pasar a GAMEOVER.
  */
 #include "xparameters.h"
 #include "xil_printf.h"
@@ -127,9 +127,9 @@ int main(void)
     init_all(&ctx);
     xil_printf("\r\n--- AVANCE: AO2 (timers + interrupcion del TMP006), AO3 (Debouncer_IP + LEDs del modo claro),\r\n"
                "    AC1 (maquina de estados por consola) ---\r\n"
-               "    Temperatura: DRDY en %s, aviso al llegar a %d C. Luz: oscuro < %d lux, claro > %d lux.\r\n"
+               "    Temperatura: DRDY en %s, a los %d C se avisa y la partida vuelve al menu. Luz: oscuro < %d lux, claro > %d lux.\r\n"
                "    Botones: S1 = OK, S2 = atras, JOY_SEL = musica ON/OFF (parte en OFF). 'h' = ayuda.\r\n"
-               "    Los niveles no tienen musica: PLAY dura 20 s con cuenta regresiva por consola.\r\n",
+               "    PLAY dura 20 s con la melodia del nivel, la pista en el LCD y cuenta regresiva por consola.\r\n",
                sens_cand_name(g_tmp_bit), TEMP_ALERT_C, OPT_LO_LUX, OPT_HI_LUX);
     fsm_start(&ctx);                             /* canciones embebidas y estado INIT */
 

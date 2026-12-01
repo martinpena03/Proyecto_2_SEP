@@ -4,7 +4,7 @@
  * Proyecto 2 IEE2463 (SEP). Autores: grupo Sep Hero.
  * Fuente: diseño propio (docs/MANUAL_IMPLEMENTACION.md §7.4).
  *
- * VERSION AVANCE (sin micrófono ni microSD; el LCD solo muestra la flecha del Demo).
+ * VERSION AVANCE (sin micrófono; LCD con la pista de 4 carriles y microSD con FatFs).
  *
  * Regla de portabilidad: game_manager.c, state_machine.c,
  * sound_manager.c, sd_manager_formats.c, debouncer_ip_logic.c y uart_config.c solo usan funciones
@@ -113,7 +113,6 @@ void    input_flush(void);                /* vacía ambas colas */
 /* Sensores: acelerómetro y micrófono (accelerometer_aconditioner.c, no portable)            */
 /* ====================================================================== */
 void sensors_set_shake_threshold(u16 mg);
-u8   sensors_crowd_noise(void);           /* sin micrófono en el avance: 0 */
 
 /* ====================================================================== */
 /* Sensor de luz y tema (light_aconditioner.c, theme.c; no portables)                */

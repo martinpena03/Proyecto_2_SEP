@@ -1,7 +1,7 @@
 /*
  * accelerometer_aconditioner.c - Accelerometer_aconditioner: aX, aY, aZ del ADC ->
- * evento "movimiento" desde la interrupción de timer1 (AO2). VERSION AVANCE: sin
- * Microphone_aconditioner, por eso sensors_crowd_noise() devuelve 0.
+ * evento "movimiento" desde la interrupción de timer1 (AO2). VERSION AVANCE: el
+ * juego no usa micrófono.
  *
  * Proyecto 2 IEE2463 (SEP). Autores: grupo Sep Hero. Fuente: diseño propio
  * (docs/MANUAL_IMPLEMENTACION.md §8.4); el ADC se lee con el driver del curso (lib/ADC.c).
@@ -41,12 +41,10 @@ static u32 isqrt32(u32 v)
     }
     return r;
 }
-/* microfonos*/
 
 void sensors_set_shake_threshold(u16 mg) { g_shake_mg = mg; }
 u32  sensors_motion_count(void)          { return g_motion_cnt; }
 u16  sensors_last_motion_mg(void)        { return g_motion_mg; }
-u8   sensors_crowd_noise(void)           { return 0u; }
 
 void sensors_acc_debug(u16 *acc, u16 *cpg, u32 *shakes)
 {

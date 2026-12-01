@@ -5,8 +5,8 @@
  *
  * Complementa a interfaces.h con lo que NO necesita la lógica portable. En el avance la
  * placa usa: OPT3001 y TMP006 (I2C), acelerómetro y joystick (ADC SPI), Debouncer_IP
- * (botones + LEDs), buzzer (TTC0), 2 timers AXI, la UART y el LCD (solo para la flecha
- * del nivel Demo). Sin micrófono ni microSD.
+ * (botones + LEDs), buzzer (TTC0), 2 timers AXI, la UART, el LCD (pista de 4 carriles)
+ * y la microSD (SDIO0 con FatFs). Sin micrófono.
  */
 #ifndef HW_H
 #define HW_H

@@ -142,13 +142,11 @@ void test_fsm(void)
     CHECK(strstr(stub_uart_out, "[Jugando] quedan 0 s") == NULL);
     CHECK(strstr(stub_uart_out, "tiempo cumplido") != NULL);
 
-    /* Sin encore: el ruido del público en GAME OVER no cambia el puntaje. */
+    /* Sin encore: GAME OVER se queda quieto y no cambia el puntaje. */
     {
         u32 sc = ctx.game_status.score;
-        stub_crowd = 90;
         for (i = 0; i < 10; i++) frame(UI_NONE);
         CHECK(ctx.game_status.score == sc && ctx.state == ST_GAMEOVER);
-        stub_crowd = 0;
     }
 
     /* Iniciales "BAZ" con el joystick y S1; se guarda en la "SD". */

@@ -95,7 +95,6 @@ typedef struct {
     volatile u32 star_ms;      /* ms restantes de star power (lo descuenta timer0)  */
     s8  rock;                  /* rock meter; 0 => GAME OVER                        */
     u8  light_mode;            /* Light_mode: Theme (Light_aconditioner)            */
-    u8  crowd_noise;           /* Crowd_noise: nivel del público 0..100 (micrófono) */
     u16 next_note;             /* primera nota sin juzgar                           */
     u16 hits, misses;
     u8  judged[(MAX_NOTES + 7u) / 8u];   /* bitset: nota i ya juzgada               */

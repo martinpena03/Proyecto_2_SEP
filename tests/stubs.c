@@ -17,7 +17,6 @@ int   stub_song_running;
 int   stub_play_mode;
 int   stub_flush_count;
 u16   stub_shake_mg;
-u8    stub_crowd;
 Theme stub_theme;
 u16   stub_tone_f;
 u32   stub_tone_calls;
@@ -40,7 +39,6 @@ void stub_reset(void)
     stub_play_mode = 0;
     stub_flush_count = 0;
     stub_shake_mg = 0;
-    stub_crowd = 0;
     stub_theme = THEME_DARK;
     stub_tone_f = 0;
     stub_tone_calls = 0;
@@ -129,7 +127,6 @@ int hit_pop(Hit_signal *out)
 
 /* ----------------------------- sensores y tema ----------------------------- */
 void  sensors_set_shake_threshold(u16 mg) { stub_shake_mg = mg; }
-u8    sensors_crowd_noise(void)           { return stub_crowd; }
 Theme light_mode_current(void)                 { return stub_theme; }
 
 /* ----------------------------- buzzer (ttc0_pwm.c) ---------------------------- */

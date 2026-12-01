@@ -258,7 +258,6 @@ void fsm_step(GameCtx *ctx, UiEvent ev)
         }
         ctx->game_status.light_mode = th;
     }
-    ctx->game_status.crowd_noise = sensors_crowd_noise();
 
     switch (ctx->state) {
     /*  INIT */
