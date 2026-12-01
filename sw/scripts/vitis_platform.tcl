@@ -37,6 +37,13 @@ if {[catch {platform list} plist] || [string first $PLAT $plist] < 0} {
 } else {
     platform active $PLAT
     platform config -updatehw $XSA
+    # Plataformas creadas antes de la microSD: se les agrega xilffs (si ya lo tienen, no cambia nada).
+    domain active standalone_domain
+    if {[catch {bsp setlib -name xilffs} msg]} { puts "INFO: xilffs ya estaba en el BSP ($msg)" }
+    catch {bsp config fs_interface 1}
+    catch {bsp config read_only false}
+    catch {bsp config use_lfn 0}
+    platform write
 }
 platform generate
 

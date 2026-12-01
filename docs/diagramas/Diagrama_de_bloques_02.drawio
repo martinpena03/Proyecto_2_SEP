@@ -19,9 +19,7 @@
         <mxCell id="v2-6" parent="1" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;" value="Joystick" vertex="1">
           <mxGeometry height="50" width="100" x="680" y="35" as="geometry" />
         </mxCell>
-        <mxCell id="v2-7" parent="1" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;" value="Microphone" vertex="1">
-          <mxGeometry height="50" width="110" x="800" y="35" as="geometry" />
-        </mxCell>
+        
         <mxCell id="v2-8" parent="1" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;" value="Accelerometer" vertex="1">
           <mxGeometry height="50" width="120" x="930" y="35" as="geometry" />
         </mxCell>
@@ -76,9 +74,7 @@
         <mxCell id="v2-25" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Joystick_aconditioner" vertex="1">
           <mxGeometry height="60" width="170" x="611" y="520" as="geometry" />
         </mxCell>
-        <mxCell id="v2-26" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Microphone_aconditioner" vertex="1">
-          <mxGeometry height="60" width="170" x="801" y="520" as="geometry" />
-        </mxCell>
+        
         <mxCell id="v2-27" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Accelerometer_aconditioner" vertex="1">
           <mxGeometry height="60" width="180" x="991" y="520" as="geometry" />
         </mxCell>
@@ -126,11 +122,7 @@
             <mxPoint x="820" y="114.99950000000007" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="v2-40" edge="1" parent="1" source="v2-7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;labelBackgroundColor=default;fontSize=11;jumpStyle=arc;jumpSize=6;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.443;entryY=0.012;entryDx=0;entryDy=0;entryPerimeter=0;" target="v2-10" value="audio">
-          <mxGeometry relative="1" x="-0.0973" as="geometry">
-            <mxPoint x="854.99" y="130" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
+        
         <mxCell id="v2-41" edge="1" parent="1" source="v2-8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;labelBackgroundColor=default;fontSize=11;jumpStyle=arc;jumpSize=6;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.75;entryY=0.057;entryDx=0;entryDy=0;entryPerimeter=0;" target="v2-10" value="aX, aY, aZ">
           <mxGeometry relative="1" x="-0.1738" as="geometry">
             <Array as="points">
@@ -173,11 +165,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="v2-47" edge="1" parent="1" source="v2-16" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;labelBackgroundColor=default;fontSize=11;jumpStyle=arc;jumpSize=6;strokeWidth=2;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.3824;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="v2-26" value="microphone">
-          <mxGeometry relative="1" x="0.3717" y="14" as="geometry">
-            <mxPoint as="offset" />
-          </mxGeometry>
-        </mxCell>
+        
         <mxCell id="v2-48" edge="1" parent="1" source="v2-16" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;labelBackgroundColor=default;fontSize=11;jumpStyle=arc;jumpSize=6;strokeWidth=2;exitX=0.9000;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="v2-27" value="aX, aY, aZ">
           <mxGeometry relative="1" x="0.55" as="geometry">
             <Array as="points">
@@ -244,9 +232,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="v2-57" edge="1" parent="1" source="v2-26" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;labelBackgroundColor=default;fontSize=11;jumpStyle=arc;jumpSize=6;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.6600;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="v2-30" value="Crowd_noise">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
+        
         <mxCell id="v2-58" edge="1" parent="1" source="v2-27" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;labelBackgroundColor=default;fontSize=11;jumpStyle=arc;jumpSize=6;exitX=0.0556;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.9200;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="v2-30" value="Power_up_enable">
           <mxGeometry relative="1" x="-0.6" as="geometry">
             <Array as="points">
@@ -293,11 +279,23 @@
         <mxCell id="v2-67" edge="1" parent="1" source="v2-30" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;labelBackgroundColor=default;fontSize=11;jumpStyle=arc;jumpSize=6;exitX=0.5600;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.6000;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="v2-33" value="Notas a&lt;br&gt;desplegar">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="v2-68" edge="1" parent="1" source="v2-30" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;labelBackgroundColor=default;fontSize=11;jumpStyle=arc;jumpSize=6;startArrow=classic;startFill=1;exitX=1.0000;exitY=0.5833;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0000;entryY=0.5000;entryDx=0;entryDy=0;entryPerimeter=0;" target="v2-31" value="Song chart (Note[])&lt;br&gt;Record[5]">
-          <mxGeometry relative="1" as="geometry" />
+        <mxCell id="v2-68" edge="1" parent="1" source="v2-29" target="v2-31" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;labelBackgroundColor=default;fontSize=11;jumpStyle=arc;jumpSize=6;startArrow=classic;startFill=1;exitX=0.9565;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0000;entryY=0.6667;entryDx=0;entryDy=0;entryPerimeter=0;" value="Song chart (Note[])&lt;br&gt;Record[5]">
+          <mxGeometry relative="1" x="0.36" as="geometry">
+            <Array as="points">
+              <mxPoint x="521" y="905" />
+              <mxPoint x="1100" y="905" />
+              <mxPoint x="1100" y="790" />
+            </Array>
+          </mxGeometry>
         </mxCell>
-        <mxCell id="v2-69" edge="1" parent="1" source="v2-30" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;labelBackgroundColor=default;fontSize=11;jumpStyle=arc;jumpSize=6;exitX=1.0000;exitY=0.9792;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0000;entryY=0.2500;entryDx=0;entryDy=0;entryPerimeter=0;" target="v2-32" value="Song_enabler /&lt;br&gt;Select_song">
-          <mxGeometry relative="1" as="geometry" />
+        <mxCell id="v2-69" edge="1" parent="1" source="v2-29" target="v2-32" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;labelBackgroundColor=default;fontSize=11;jumpStyle=arc;jumpSize=6;exitX=0.9130;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0000;entryY=0.7500;entryDx=0;entryDy=0;entryPerimeter=0;" value="Song_enabler /&lt;br&gt;Select_song">
+          <mxGeometry relative="1" x="0.534" as="geometry">
+            <Array as="points">
+              <mxPoint x="511" y="940" />
+              <mxPoint x="1110" y="940" />
+              <mxPoint x="1110" y="905" />
+            </Array>
+          </mxGeometry>
         </mxCell>
         <mxCell id="v2-70" edge="1" parent="1" source="v2-31" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;labelBackgroundColor=default;fontSize=11;jumpStyle=arc;jumpSize=6;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="v2-32" value="Song (freq, dur)">
           <mxGeometry relative="1" x="-0.2" y="24" as="geometry">
@@ -308,7 +306,7 @@
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="v2-72" edge="1" parent="1" source="v2-34" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;labelBackgroundColor=default;fontSize=11;jumpStyle=arc;jumpSize=6;strokeWidth=2;exitX=0.0500;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0000;entryY=0.5714;entryDx=0;entryDy=0;entryPerimeter=0;" target="v2-15" value="DebCfg* →&lt;br&gt;debouncer_init()">
-          <mxGeometry relative="1" x="-0.6347" y="20" as="geometry">
+          <mxGeometry relative="1" x="-0.232" y="0" as="geometry">
             <mxPoint as="offset" />
             <Array as="points">
               <mxPoint x="380" y="850" />
@@ -353,9 +351,7 @@
         <mxCell id="v2-82" parent="1" style="rounded=1;arcSize=35;html=1;fontStyle=1;fontSize=11;fillColor=#38761d;strokeColor=#274e13;fontColor=#ffffff;" value="AC3" vertex="1">
           <mxGeometry height="18" width="40" x="736" y="14" as="geometry" />
         </mxCell>
-        <mxCell id="v2-83" parent="1" style="rounded=1;arcSize=35;html=1;fontStyle=1;fontSize=11;fillColor=#cc0000;strokeColor=#990000;fontColor=#ffffff;" value="AO1" vertex="1">
-          <mxGeometry height="18" width="40" x="866" y="14" as="geometry" />
-        </mxCell>
+        
         <mxCell id="v2-84" parent="1" style="rounded=1;arcSize=35;html=1;fontStyle=1;fontSize=11;fillColor=#cc0000;strokeColor=#990000;fontColor=#ffffff;" value="AO1" vertex="1">
           <mxGeometry height="18" width="40" x="1006" y="14" as="geometry" />
         </mxCell>
@@ -389,9 +385,7 @@
         <mxCell id="v2-94" parent="1" style="rounded=1;arcSize=35;html=1;fontStyle=1;fontSize=11;fillColor=#38761d;strokeColor=#274e13;fontColor=#ffffff;" value="AC3" vertex="1">
           <mxGeometry height="18" width="40" x="737" y="499" as="geometry" />
         </mxCell>
-        <mxCell id="v2-95" parent="1" style="rounded=1;arcSize=35;html=1;fontStyle=1;fontSize=11;fillColor=#cc0000;strokeColor=#990000;fontColor=#ffffff;" value="AO1" vertex="1">
-          <mxGeometry height="18" width="40" x="927" y="499" as="geometry" />
-        </mxCell>
+        
         <mxCell id="v2-96" parent="1" style="rounded=1;arcSize=35;html=1;fontStyle=1;fontSize=11;fillColor=#cc0000;strokeColor=#990000;fontColor=#ffffff;" value="AO1" vertex="1">
           <mxGeometry height="18" width="40" x="1127" y="499" as="geometry" />
         </mxCell>
@@ -486,7 +480,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="v3-13" edge="1" parent="1" source="v3-2" target="v2-35" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;labelBackgroundColor=default;fontSize=11;jumpStyle=arc;jumpSize=6;exitX=0.0000;exitY=0.7500;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" value="Temp_alert (T ≥ 26 °C)">
+        <mxCell id="v3-13" edge="1" parent="1" source="v3-2" target="v2-35" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;labelBackgroundColor=default;fontSize=11;jumpStyle=arc;jumpSize=6;exitX=0.0000;exitY=0.7500;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" value="Temp_alert (T ≥ 29 °C)">
           <mxGeometry relative="1" as="geometry" x="-0.12">
             <Array as="points">
               <mxPoint x="1135" y="655" />
@@ -516,6 +510,25 @@
               <mxPoint x="1430" y="1045" />
             </Array>
           </mxGeometry>
+        </mxCell>
+        <mxCell id="v4-1" edge="1" parent="1" source="v3-2" target="v2-29" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;labelBackgroundColor=default;fontSize=11;jumpStyle=arc;jumpSize=6;exitX=0.0000;exitY=0.7500;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.2130;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" value="Temp_alert&lt;br&gt;(vuelta al menú)">
+          <mxGeometry relative="1" x="0.877" as="geometry">
+            <mxPoint x="-28" y="0" as="offset" />
+            <Array as="points">
+              <mxPoint x="1135" y="655" />
+              <mxPoint x="1135" y="1092" />
+              <mxPoint x="350" y="1092" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v4-3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="&lt;b&gt;vio_0 + ila_0&lt;/b&gt;&lt;br&gt;(depuración del IP)" vertex="1">
+          <mxGeometry height="66" width="150" x="620" y="262" as="geometry" />
+        </mxCell>
+        <mxCell id="v4-4" parent="1" style="rounded=1;arcSize=35;html=1;fontStyle=1;fontSize=11;fillColor=#38761d;strokeColor=#274e13;fontColor=#ffffff;" value="AC5" vertex="1">
+          <mxGeometry height="18" width="40" x="726" y="241" as="geometry" />
+        </mxCell>
+        <mxCell id="v4-5" edge="1" parent="1" source="v2-15" target="v4-3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;labelBackgroundColor=default;fontSize=11;jumpStyle=arc;jumpSize=6;startArrow=classic;startFill=1;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0000;entryY=0.5000;entryDx=0;entryDy=0;entryPerimeter=0;" value="probes&lt;br&gt;btn_virt">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>

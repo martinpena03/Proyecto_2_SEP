@@ -8,16 +8,17 @@
 #   docs/MANUAL_IMPLEMENTACION.md §4 (configuración exacta de cada bloque).
 #
 # VERSION AVANCE (rama avance-p2): solo las conexiones del avance.
-#   PS7 (UART1, QSPI, TTC0 -> EMIO -> buzzer) + axi_timer_0/1 + axi_quad_spi_1 (ADC:
-#   acelerometro) + axi_iic_0 (OPT3001) + Debouncer_IP (botones S1/S2/JOY_SEL y
-#   LEDs LD0..LD3 del modo claro) + axi_gpio_1 (puerto SENS_INT: pines candidatos del
-#   DRDY del TMP006, interrupcion de temperatura de AO2) + axi_quad_spi_0 y axi_gpio_0
-#   (LCD: solo muestra la flecha a tocar en el nivel Demo). Sin microfono, microSD ni
-#   VIO/ILA. El proyecto completo esta en la rama proyecto-final.
+#   PS7 (UART1, QSPI, SD0 -> microSD, TTC0 -> EMIO -> buzzer) + axi_timer_0/1 +
+#   axi_quad_spi_1 (ADC: joystick y acelerometro) + axi_iic_0 (OPT3001) + Debouncer_IP
+#   (botones S1/S2/JOY_SEL y LEDs LD0..LD3 del modo claro) + axi_gpio_1 (puerto SENS_INT:
+#   pines candidatos del DRDY del TMP006, interrupcion de temperatura de AO2) +
+#   axi_quad_spi_0 y axi_gpio_0 (LCD: pista de 4 carriles, menus y HUD).
+#   vio_0 + ila_0 sobre Debouncer_IP (AC5). Sin microfono. El proyecto completo esta en
+#   la rama proyecto-final.
 #
 # Uso (Vivado 2020.1, desde cualquier carpeta):
 #   vivado -mode batch -source hw/scripts/02_build_bd.tcl
-# Exporta hw/export/sephero.xsa y hw/bd/design_1.tcl.
+# Exporta hw/export/sephero.xsa, hw/export/design_1_wrapper.ltx (sondas de AC5) y hw/bd/design_1.tcl.
 # El proyecto queda en hw/vivado/sephero (ignorado por git).
 # =============================================================================
 set MODE avance
@@ -52,7 +53,8 @@ create_bd_design $BD
 # Processing System (ARM Cortex-A9; se usa solo CPU0, sin MicroBlaze)
 # ----------------------------------------------------------------------------
 set ps [create_bd_cell -type ip -vlnv xilinx.com:ip:processing_system7:5.5 processing_system7_0]
-# Preset de la placa: DDR, MIO (UART1 48-49, QSPI) y relojes. La microSD (SD0) no va en el avance.
+# Preset de la placa: DDR, MIO (UART1 48-49, SD0 40-45 + CD 47, QSPI) y relojes.
+# SD0: microSD con FatFs (sd_manager.c); el preset de la Zybo Z7 asigna los MIO.
 apply_bd_automation -rule xilinx.com:bd_rule:processing_system7 \
     -config {make_external "FIXED_IO, DDR" apply_board_preset "1" Master "Disable" Slave "Disable"} $ps
 set_property -dict [list \
@@ -61,7 +63,7 @@ set_property -dict [list \
     CONFIG.PCW_USE_FABRIC_INTERRUPT {1} \
     CONFIG.PCW_IRQ_F2P_INTR {1} \
     CONFIG.PCW_UART1_PERIPHERAL_ENABLE {1} \
-    CONFIG.PCW_SD0_PERIPHERAL_ENABLE {0} \
+    CONFIG.PCW_SD0_PERIPHERAL_ENABLE {1} \
     CONFIG.PCW_QSPI_PERIPHERAL_ENABLE {1} \
     CONFIG.PCW_TTC0_PERIPHERAL_ENABLE {1} \
     CONFIG.PCW_TTC0_TTC0_IO {EMIO} \
@@ -119,6 +121,13 @@ set_property -dict [list     CONFIG.C_USE_STARTUP {0} CONFIG.C_USE_STARTUP_INT {
 set gpio0 [create_bd_cell -type ip -vlnv xilinx.com:ip:axi_gpio:2.0 axi_gpio_0]
 set_property -dict [list     CONFIG.C_IS_DUAL {1}     CONFIG.C_GPIO_WIDTH {1}  CONFIG.C_ALL_OUTPUTS {1}     CONFIG.C_GPIO2_WIDTH {1} CONFIG.C_ALL_OUTPUTS_2 {1} ] $gpio0
 
+# Depuración (AC5): VIO para inyectar botones virtuales e ILA para ver el antirrebote.
+# Igual que en la rama proyecto-final (docs/MANUAL_IMPLEMENTACION.md §6).
+set vio [create_bd_cell -type ip -vlnv xilinx.com:ip:vio:3.0 vio_0]
+set_property -dict [list     CONFIG.C_NUM_PROBE_IN {2} CONFIG.C_NUM_PROBE_OUT {1}     CONFIG.C_PROBE_IN0_WIDTH {3} CONFIG.C_PROBE_IN1_WIDTH {3}     CONFIG.C_PROBE_OUT0_WIDTH {3} CONFIG.C_PROBE_OUT0_INIT_VAL {0x0} ] $vio
+set ila [create_bd_cell -type ip -vlnv xilinx.com:ip:ila:6.2 ila_0]
+set_property -dict [list     CONFIG.C_MONITOR_TYPE {Native} CONFIG.C_ENABLE_ILA_AXI_MON {false}     CONFIG.C_NUM_OF_PROBES {5}     CONFIG.C_PROBE0_WIDTH {3} CONFIG.C_PROBE1_WIDTH {3} CONFIG.C_PROBE2_WIDTH {3}     CONFIG.C_PROBE3_WIDTH {1} CONFIG.C_PROBE4_WIDTH {1}     CONFIG.C_DATA_DEPTH {4096} CONFIG.C_EN_STRG_QUAL {1}     CONFIG.C_ADV_TRIGGER {false} CONFIG.ALL_PROBE_SAME_MU_CNT {2} ] $ila
+
 # Concatenador de interrupciones -> IRQ_F2P[3:0].
 set cat [create_bd_cell -type ip -vlnv xilinx.com:ip:xlconcat:2.1 xlconcat_0]
 set_property CONFIG.NUM_PORTS {4} $cat
@@ -153,7 +162,8 @@ set clk_pins [list \
     axi_quad_spi_1/s_axi_aclk axi_quad_spi_1/ext_spi_clk \
     axi_iic_0/s_axi_aclk axi_gpio_1/s_axi_aclk \
     axi_timer_0/s_axi_aclk axi_timer_1/s_axi_aclk \
-    Debouncer_IP/s00_axi_aclk     axi_quad_spi_0/s_axi_aclk axi_quad_spi_0/ext_spi_clk axi_gpio_0/s_axi_aclk]
+    Debouncer_IP/s00_axi_aclk axi_quad_spi_0/s_axi_aclk axi_quad_spi_0/ext_spi_clk axi_gpio_0/s_axi_aclk \
+    vio_0/clk ila_0/clk]
 set rst_pins [list \
     ps7_0_axi_periph/S00_ARESETN \
     axi_quad_spi_1/s_axi_aresetn axi_iic_0/s_axi_aresetn axi_gpio_1/s_axi_aresetn \
@@ -177,7 +187,7 @@ connect_bd_net [get_bd_pins rst_ps7_0_50M/interconnect_aresetn] [get_bd_pins ps7
 # ----------------------------------------------------------------------------
 connect_bd_net -net irq_t0 [get_bd_pins axi_timer_0/interrupt]      [get_bd_pins xlconcat_0/In0]   ;# 61: 1 ms
 connect_bd_net -net irq_t1 [get_bd_pins axi_timer_1/interrupt]      [get_bd_pins xlconcat_0/In1]   ;# 62: 2 ms
-connect_bd_net -net irq_deb [get_bd_pins Debouncer_IP/irq]        [get_bd_pins xlconcat_0/In2]   ;# 63: botones
+connect_bd_net -net irq_deb [get_bd_pins Debouncer_IP/irq]        [get_bd_pins xlconcat_0/In2] [get_bd_pins ila_0/probe3] ;# 63: botones
 connect_bd_net -net irq_gpio [get_bd_pins axi_gpio_1/ip2intc_irpt]    [get_bd_pins xlconcat_0/In3]   ;# 64: TMP_DRDY
 connect_bd_net -net IRQ_F2P [get_bd_pins xlconcat_0/dout]            [get_bd_pins processing_system7_0/IRQ_F2P]
 
@@ -194,9 +204,16 @@ connect_bd_intf_net [get_bd_intf_ports iic_rtl] [get_bd_intf_pins axi_iic_0/IIC]
 create_bd_port -dir O BUZZER_PWM
 connect_bd_net -net TTC0_WAVE0_OUT [get_bd_ports BUZZER_PWM] [get_bd_pins processing_system7_0/TTC0_WAVE0_OUT]
 
-# Botones de la Booster -> IP propio.
+# Botones de la Booster -> IP propio (y sonda del ILA sobre la misma red).
 create_bd_port -dir I -from 2 -to 0 btn_raw
-connect_bd_net -net btn_raw [get_bd_ports btn_raw] [get_bd_pins Debouncer_IP/btn_in]
+connect_bd_net -net btn_raw [get_bd_ports btn_raw] [get_bd_pins Debouncer_IP/btn_in] [get_bd_pins ila_0/probe0]
+
+# Depuración del IP propio (AC5): estado filtrado, flancos y tick de 1 ms al VIO / ILA;
+# el VIO inyecta botones virtuales (btn_virt).
+connect_bd_net [get_bd_pins Debouncer_IP/dbg_state] [get_bd_pins vio_0/probe_in0] [get_bd_pins ila_0/probe1]
+connect_bd_net [get_bd_pins Debouncer_IP/dbg_edge]  [get_bd_pins vio_0/probe_in1] [get_bd_pins ila_0/probe2]
+connect_bd_net [get_bd_pins Debouncer_IP/dbg_tick]  [get_bd_pins ila_0/probe4]
+connect_bd_net [get_bd_pins vio_0/probe_out0]          [get_bd_pins Debouncer_IP/btn_virt]
 
 # LEDs LD0..LD3 de la Zybo <- IP propio (indicador del modo claro).
 create_bd_port -dir O -from 3 -to 0 leds
@@ -274,6 +291,8 @@ if {$wns < 0} { puts "ERROR: el diseno no cumple timing (WNS < 0)" }
 # ----------------------------------------------------------------------------
 set xsa $ROOT/hw/export/sephero.xsa
 write_hw_platform -fixed -include_bit -force -file $xsa
+# Sondas del VIO / ILA para el Hardware Manager (AC5, hw/scripts/05_vio_ila.tcl).
+write_debug_probes -force $ROOT/hw/export/design_1_wrapper.ltx
 # Block design regenerable desde el repo (lo usa hw/scripts/create_project.tcl).
 open_bd_design $bdfile
 write_bd_tcl -force -include_layout $ROOT/hw/bd/design_1.tcl
