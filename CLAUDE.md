@@ -150,7 +150,7 @@ IP `debouncer_axi` (AXI4-Lite, base `XPAR_DEBOUNCER_IP_BASEADDR`):
 | `sw/scripts/vitis_platform.tcl` | crea el workspace `sw/workspace` (plataforma con xilffs + app `sep_hero` con `sw/src` enlazada) |
 | `sw/scripts/build_app.sh` | compila con el `arm-none-eabi-gcc` de Vitis: `debug` (mudo), `sound`, `release`; deja el ELF en `<WS>/<APP>/cli_<cfg>/` (por defecto `sw/workspace/sep_hero`; `WS`, `PLAT` y `APP` apuntan a otro workspace) |
 | `sw/scripts/run_on_board.tcl` | programa la FPGA y corre el ELF por JTAG (revisa JP5 antes) |
-| `sw/scripts/make_boot.sh` | genera `boot/BOOT.bin` (FSBL + bit + ELF Release) y opcionalmente lo graba en la QSPI |
+| `sw/scripts/make_boot.sh` | genera `boot/BOOT.bin` (FSBL + bit + ELF Release) y opcionalmente lo graba en la QSPI; acepta `WS`, `PLAT`, `APP` y `CFG` (como `build_app.sh`) y encuentra Vitis en C: o D: |
 | `sw/scripts/uart_session.ps1` | registra la UART y envía teclas programadas a la consola |
 | `sw/workspace/` | workspace de Vitis (ignorado por git) |
 | `boot/` | `BOOT.bin`, `sep_hero.bif`, `zynq_fsbl.elf`, `sep_hero.elf`, `design_1_wrapper.bit` |
@@ -207,6 +207,9 @@ sh sw/scripts/build_app.sh sound        # con sonido, solo con autorización
 # Contra el workspace de la GUI (app Avance_P2, plataforma AvanceP2):
 WS=/c/Users/pdelc/workspace PLAT=AvanceP2 APP=Avance_P2 sh sw/scripts/build_app.sh debug
 xsct sw/scripts/run_on_board.tcl Debug  # JTAG; JP5 en JTAG
+# Imagen de arranque (AC4) con la app de la GUI: compilar release y generar boot/BOOT.bin.
+# 'flash' la graba en la QSPI (JP5 en JTAG; la Release suena: solo con autorización).
+WS=/c/Users/pdelc/workspace PLAT=AvanceP2 APP=Avance_P2 sh sw/scripts/make_boot.sh
 
 # Hardware (solo si cambia el block design; ≤ 2 núcleos)
 vivado -mode batch -source hw/scripts/02_build_bd.tcl
