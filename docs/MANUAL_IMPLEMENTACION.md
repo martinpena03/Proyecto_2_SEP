@@ -1793,8 +1793,11 @@ BPM=120
 Reglas: `NAME` (≤ 15 caracteres), `BPM` (u16) y luego una nota por línea con 4 enteros
 separados por espacios. `t_ms` es no decreciente (el parser lo valida), `lane ∈ 0..3`, `freq`
 0 = silencio y `dur > 0`. Máximo `MAX_NOTES`. `song_parse` devuelve el número de notas, o un
-valor < 0 con el código de error (línea inválida, desorden o exceso), sin `sscanf` (parser de
-enteros propio, portable y sin heap).
+valor < 0 con el código de error (línea inválida, desorden, exceso o archivo > 16 KB). Como
+`Records_Cargar()` de la ayudantía AC7 (lámina 30), los dos parsers copian el texto a un buffer
+estático terminado en `' '`, separan las líneas con `strtok(buf, "
+")` y leen cada línea
+con `sscanf` (`"%lu %lu %lu %lu"` para las notas, `"%3s %lu"` para los récords).
 
 **`RECORDS.TXT`:**
 

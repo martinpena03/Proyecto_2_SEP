@@ -142,7 +142,7 @@ IP `debouncer_axi` (AXI4-Lite, base `XPAR_DEBOUNCER_IP_BASEADDR`):
 | `hw/scripts/00_sim_ip.ps1`, `00_sim_ip_run.tcl` | simulación del testbench del IP con xsim |
 | `hw/scripts/01_package_ip.tcl` | empaqueta el IP |
 | `hw/scripts/02_build_bd.tcl` | crea el proyecto, arma `design_1`, genera el bitstream y exporta `.xsa` |
-| `hw/scripts/05_vio_ila.tcl` | VIO/ILA en batch (solo `proyecto-final`; el avance no tiene VIO/ILA) |
+| `hw/scripts/05_vio_ila.tcl` | VIO/ILA en batch (AC5): `vio_0` presiona botones virtuales (`btn_virt`) e `ila_0` captura `btn_raw`, `dbg_state`, `dbg_edge`, `irq_deb` y `dbg_tick` del Debouncer_IP. Usa `hw/export/design_1_wrapper.ltx` y requiere la placa programada con `sep_hero` corriendo (el debug hub usa `FCLK_CLK0`) |
 | `hw/scripts/create_project.tcl` | reconstruye el proyecto Vivado |
 | `hw/vivado/` | proyecto Vivado generado (ignorado por git) |
 | `sw/src/` | código C de la aplicación (detalle abajo) |
@@ -178,7 +178,7 @@ IP `debouncer_axi` (AXI4-Lite, base `XPAR_DEBOUNCER_IP_BASEADDR`):
 | `state_machine.c/.h` (State_Machine) | FSM, `GameCtx`, `game_on_off()`, textos de cada estado por consola, `fsm_apply_cfg()` |
 | `game_manager.c` (Game Manager) | juzga golpes (`HIT_WIN_MS`), puntaje, racha, star power, rock meter, fin de partida |
 | `sd_manager.c` (SD_Manager) | FatFs sobre SDIO0: carga `SONGn.SHC` y lee/escribe `RECORDS.TXT`; sin tarjeta usa los charts embebidos y deja los récords en RAM |
-| `sd_manager_formats.c` | parsers portables de `.SHC` y `RECORDS.TXT`, inserción en el top 5 |
+| `sd_manager_formats.c` | parsers portables de `.SHC` y `RECORDS.TXT` con `strtok` + `sscanf` (como la ayudantía AC7), inserción en el top 5 |
 | `sd_manager_songs.c` | charts embebidos (generado por `tools/shc2c.py`; no editar a mano) |
 | `sound_manager.c` (Sound Manager) | secuenciador del buzzer: canción, jingles y efectos; `buzzer_tick()` cada 1 ms |
 | `ttc0_pwm.c` (TTC0 (PWM)) | `buzzer_tone(bz, freq, duty)`, mudo de seguridad y `song_enabler` (JOY_SEL) |

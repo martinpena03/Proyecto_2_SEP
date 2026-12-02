@@ -137,6 +137,15 @@ void test_formats(void)
         CHECK(r[0].score == 999999 && strcmp(r[0].name, "CCC") == 0);
         CHECK(r[1].score == 18400 && r[4].score == 70);
     }
+    {   /* strtok + sscanf("%3s %lu"): \r\n, iniciales de 4 letras, minúsculas y basura al final. */
+        Record r3[MAX_RECORDS];
+        const char *t = "ABCD 100\r\nab1 5\r\nAB1 7 x\r\n\r\n  XYZ 42  \r\nQ2Q 9";
+        CHECK(records_parse(t, (u32)strlen(t), r3, MAX_RECORDS) == 2);
+        CHECK(strcmp(r3[0].name, "XYZ") == 0 && r3[0].score == 42);
+        CHECK(strcmp(r3[1].name, "Q2Q") == 0 && r3[1].score == 9);
+    }
+    CHECK(song_parse("3000 0 1000 100 x\n", 18, &s, p2, MAX_NOTES) == -1);    /* basura al final */
+    CHECK(song_parse("BPM=0\n3000 0 1000 100\n", 22, &s, p2, MAX_NOTES) == -1);
     n = 5;
     CHECK(records_insert(r, &n, "NEW", 60) == -1 && n == 5);                 /* no entra */
     CHECK(records_insert(r, &n, "NEW", 800) == 2 && n == 5);

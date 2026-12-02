@@ -1,11 +1,19 @@
 /*
  * sd_manager_formats.c - Formatos de archivo de la microSD (SD_Manager, AC7).
  *
- * Proyecto 2 IEE2463 (SEP). Autores: grupo Sep Hero. Fuente: diseño propio
- * (docs/MANUAL_IMPLEMENTACION.md §10.3).
+ * Proyecto 2 IEE2463 (SEP). Autores: grupo Sep Hero.
+ * Fuente: lectura línea a línea con strtok() y sscanf() como en Records_Cargar() de la
+ *   ayudantía "Guardar y leer datos en la microSD" (AC7, 02-11-2026, lámina 30); formatos
+ *   e implementación propios (docs/MANUAL_IMPLEMENTACION.md §10.3).
  *
- * Portable y sin heap ni sscanf: se prueba en el PC (tests/test_formats.c).
- * La lectura y escritura física de la tarjeta está en sd_manager.c (xilffs).
+ * Portable (solo libc: string.h y stdio.h para sscanf, sin printf): se prueba en el PC
+ * (tests/test_logic.c, test_formats). La lectura y escritura física de la tarjeta está en
+ * sd_manager.c (xilffs).
+ *
+ * strtok() modifica el texto que recorre (pone '\0' en cada separador) y los charts
+ * embebidos son const: por eso los parsers copian primero el texto a g_txt, un buffer
+ * estático con '\0' al final (f_read no lo agrega). strtok() no es reentrante: los
+ * parsers se llaman solo desde main, nunca desde una ISR.
  *
  * SONGn.SHC (texto ASCII; '#' inicia un comentario):
  *     NAME=Oda a la Alegria
@@ -15,6 +23,8 @@
  *
  * RECORDS.TXT: hasta 5 líneas "NNN puntaje" con NNN en [A-Z0-9]{3}.
  */
+#include <stdio.h>
+#include <string.h>
 #include "interfaces.h"
 
 /* Códigos de error de song_parse. */
@@ -24,95 +34,78 @@
 #define SONG_ERR_LANE   (-4)   /* carril fuera de 0..3                      */
 #define SONG_ERR_EMPTY  (-5)   /* sin notas                                 */
 #define SONG_ERR_DUR    (-6)   /* duración 0                                */
+#define SONG_ERR_SIZE   (-7)   /* archivo más grande que TXT_MAX            */
 
-static int is_space(char c) { return c == ' ' || c == '\t'; }
-static int is_eol(char c)   { return c == '\n' || c == '\r'; }
+#define TXT_MAX   16384u       /* mismo tamaño que el buffer de archivo de sd_manager.c */
+#define SEPS      "\r\n"       /* separadores de strtok: una línea por token (\n y \r\n) */
 
-/* Lee un entero decimal sin signo desde *pp (hasta 'end'). Avanza *pp.
- * Devuelve 0 si leyó al menos un dígito. */
-static int read_u32(const char **pp, const char *end, u32 *out)
+static char g_txt[TXT_MAX + 1u];   /* copia modificable del texto, terminada en '\0' */
+
+/* Copia buf[0..len) a g_txt y agrega el '\0' que strtok necesita. */
+static char *txt_copy(const char *buf, u32 len)
 {
-    const char *p = *pp; /* copia local del puntero de lectura */
-    u32 v = 0;
-    int n = 0;
-    while (p < end && is_space(*p)) p++;
-    while (p < end && *p >= '0' && *p <= '9') {
-        v = v * 10u + (u32)(*p - '0');
-        p++;
-        if (++n > 9) return -1;          /* más de 9 dígitos: desborde */
-    }
-    *pp = p; /* devuelve al llamador la posición tras el último dígito */
-    *out = v;
-    return (n > 0) ? 0 : -1;
+    memcpy(g_txt, buf, len);
+    g_txt[len] = '\0';
+    return g_txt;
 }
 
-static int starts_with(const char *p, const char *end, const char *key)
+/* Salta espacios y tabulaciones al comienzo de una línea. */
+static char *skip_spaces(char *s)
 {
-    while (*key) {
-        if (p >= end || *p != *key) return 0;
-        p++;
-        key++;
-    }
-    return 1;
+    while (*s == ' ' || *s == '\t') s++;
+    return s;
 }
 
 /* Interpreta un chart. Llena song (nombre, bpm, n, chart = pool) y las notas en pool.
  * Devuelve la cantidad de notas (> 0) o un código SONG_ERR_* (< 0). */
 int song_parse(const char *buf, u32 len, Song *song, Note *pool, u16 max)
 {
-    const char *p = buf; /* cursor de lectura sobre buf */
-    const char *end = buf + len;
+    char *linea;
     u16 n = 0;
     u32 last_t = 0;
-    u8 i;
 
     if (buf == NULL || song == NULL || pool == NULL) return SONG_ERR_LINE;
-    for (i = 0; i < sizeof(song->name); i++) song->name[i] = '\0';
+    memset(song->name, 0, sizeof(song->name));
     song->name[0] = '?';
     song->bpm   = 120;
     song->n     = 0;
     song->chart = pool;
+    if (len > TXT_MAX) return SONG_ERR_SIZE;
 
-    while (p < end) {
-        const char *eol = p;
-        const char *q;
-        while (eol < end && !is_eol(*eol)) eol++;      /* [p, eol) = una línea */
-        q = p;
-        while (q < eol && is_space(*q)) q++;
+    /* strtok salta los separadores seguidos: las l�neas vac�as no llegan como token. */
+    for (linea = strtok(txt_copy(buf, len), SEPS); linea != NULL; linea = strtok(NULL, SEPS)) {
+        unsigned long t, lane, f, d;
+        char resto[2];                   /* primer car�cter tras los 4 n�meros ("#..." ok) */
+        int k;
 
-        if (q == eol || *q == '#') {
-            /* línea vacía o comentario */
-        } else if (starts_with(q, eol, "NAME=")) {
-            const char *s = q + 5;
-            const char *e = eol;
-            u8 k = 0;
-            while (e > s && is_space(e[-1])) e--;      /* sin espacios al final */
-            while (s < e && k < sizeof(song->name) - 1u) song->name[k++] = *s++;
-            song->name[k] = '\0';
-        } else if (starts_with(q, eol, "BPM=")) {
-            u32 v;
-            q += 4;
-            if (read_u32(&q, eol, &v) != 0 || v == 0u || v > 999u) return SONG_ERR_LINE;
+        linea = skip_spaces(linea);
+        if (*linea == '\0' || *linea == '#') continue;          /* vacía o comentario */
+
+        if (strncmp(linea, "NAME=", 5) == 0) {
+            size_t m = strlen(linea + 5);
+            while (m > 0u && (linea[5 + m - 1u] == ' ' || linea[5 + m - 1u] == '\t')) m--;
+            if (m > sizeof(song->name) - 1u) m = sizeof(song->name) - 1u;
+            memcpy(song->name, linea + 5, m);
+            song->name[m] = '\0';
+        } else if (strncmp(linea, "BPM=", 4) == 0) {
+            unsigned long v;
+            if (sscanf(linea + 4, "%lu %1s", &v, resto) != 1 || v == 0u || v > 999u) return SONG_ERR_LINE;
             song->bpm = (u16)v;
         } else {
-            u32 t, lane, f, d;
-            if (read_u32(&q, eol, &t) != 0 || read_u32(&q, eol, &lane) != 0 ||
-                read_u32(&q, eol, &f) != 0 || read_u32(&q, eol, &d) != 0) return SONG_ERR_LINE;
-            while (q < eol && is_space(*q)) q++;
-            if (q < eol && *q != '#') return SONG_ERR_LINE;   /* basura al final */
-            if (lane >= N_LANES)       return SONG_ERR_LANE;
+            /* Nota: 4 enteros; detr�s solo puede venir un comentario. */
+            k = sscanf(linea, "%lu %lu %lu %lu %1s", &t, &lane, &f, &d, resto);
+            if (k < 4 || (k == 5 && resto[0] != '#')) return SONG_ERR_LINE;
+            if (lane >= N_LANES)                       return SONG_ERR_LANE;
             if (d == 0u || d > 0xFFFFu || f > 0xFFFFu) return SONG_ERR_DUR;
-            if (t < last_t)            return SONG_ERR_ORDER;
-            if (n >= max)              return SONG_ERR_FULL;
-            pool[n].t_ms = t;
+            if (t < last_t)                            return SONG_ERR_ORDER;
+            if (n >= max)                              return SONG_ERR_FULL;
+            pool[n].t_ms = (u32)t;
             pool[n].lane = (Lane)lane;
             pool[n].freq = (u16)f;
             pool[n].dur  = (u16)d;
-            last_t = t;
+            last_t = (u32)t;
             n++;
         }
-        p = eol;
-        while (p < end && is_eol(*p)) p++;             /* salta \n, \r\n y líneas vacías */
     }
     if (n == 0u) return SONG_ERR_EMPTY;
     song->n = n;
@@ -141,33 +134,26 @@ static int is_name_char(char c)
     return (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9');
 }
 
-/* Interpreta RECORDS.TXT. Ignora las líneas inválidas y deja la tabla ordenada.
- * Devuelve la cantidad de récords (0..max). */
+/* Interpreta RECORDS.TXT como Records_Cargar() de la AC7: strtok separa las l�neas y
+ * sscanf("%3s %lu") lee iniciales y puntaje. Ignora las l�neas inv�lidas (comentarios,
+ * iniciales que no son 3 caracteres A-Z/0-9, basura al final) y deja la tabla ordenada.
+ * Devuelve la cantidad de r�cords (0..max). */
 int records_parse(const char *buf, u32 len, Record *r, u8 max)
 {
-    const char *p = buf;
-    const char *end = buf + len;
+    char *linea;
     u8 n = 0;
 
     if (buf == NULL || r == NULL) return 0;
     if (max > MAX_RECORDS) max = (u8)MAX_RECORDS;
-    while (p < end) {
-        const char *eol = p;
-        const char *q;
-        while (eol < end && !is_eol(*eol)) eol++;
-        q = p;
-        while (q < eol && is_space(*q)) q++;
-        if (eol - q >= 5 && is_name_char(q[0]) && is_name_char(q[1]) &&
-            is_name_char(q[2]) && is_space(q[3])) {
-            const char *s = q + 3;
-            u32 sc;
-            if (read_u32(&s, eol, &sc) == 0) {
-                while (s < eol && is_space(*s)) s++;
-                if (s == eol) (void)records_insert(r, &n, q, sc);
-            }
-        }
-        p = eol;
-        while (p < end && is_eol(*p)) p++;
+    if (len > TXT_MAX) len = TXT_MAX;                      /* RECORDS.TXT mide ~100 B */
+    for (linea = strtok(txt_copy(buf, len), SEPS); linea != NULL; linea = strtok(NULL, SEPS)) {
+        char nombre[4];                  /* %3s: a lo m�s 3 letras + '\0' (no desborda) */
+        char resto[2];
+        unsigned long p;
+        if (sscanf(linea, "%3s %lu %1s", nombre, &p, resto) != 2) continue;
+        if (strlen(nombre) != 3u || !is_name_char(nombre[0]) ||
+            !is_name_char(nombre[1]) || !is_name_char(nombre[2])) continue;
+        (void)records_insert(r, &n, nombre, (u32)p);
     }
     (void)max;
     return (int)n;
