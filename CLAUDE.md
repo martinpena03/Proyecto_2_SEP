@@ -178,7 +178,7 @@ IP `debouncer_axi` (AXI4-Lite, base `XPAR_DEBOUNCER_IP_BASEADDR`):
 | `state_machine.c/.h` (State_Machine) | FSM, `GameCtx`, `game_on_off()`, textos de cada estado por consola, `fsm_apply_cfg()` |
 | `game_manager.c` (Game Manager) | juzga golpes (`HIT_WIN_MS`), puntaje, racha, star power, rock meter, fin de partida |
 | `sd_manager.c` (SD_Manager) | FatFs sobre SDIO0: carga `SONGn.SHC` y lee/escribe `RECORDS.TXT`; sin tarjeta usa los charts embebidos y deja los récords en RAM |
-| `sd_manager_formats.c` | parsers portables de `.SHC` y `RECORDS.TXT` con `strtok` + `sscanf` (como la ayudantía AC7), inserción en el top 5 |
+| `sd_manager_formats.c` | parsers portables de `.SHC` y `RECORDS.TXT` con `strtok` + `sscanf` y escritura con `snprintf` (como la ayudantía AC7), inserción en el top 5 |
 | `sd_manager_songs.c` | charts embebidos (generado por `tools/shc2c.py`; no editar a mano) |
 | `sound_manager.c` (Sound Manager) | secuenciador del buzzer: canción, jingles y efectos; `buzzer_tick()` cada 1 ms |
 | `ttc0_pwm.c` (TTC0 (PWM)) | `buzzer_tone(bz, freq, duty)`, mudo de seguridad y `song_enabler` (JOY_SEL) |

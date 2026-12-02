@@ -157,6 +157,15 @@ void test_formats(void)
         CHECK(records_parse(buf, len, r2, MAX_RECORDS) == 5);                /* ida y vuelta */
         CHECK(memcmp(r, r2, sizeof r) == 0);
     }
+    /* snprintf: texto exacto y, con un buffer chico, se trunca sin pasarse (max - 1 + '\0'). */
+    CHECK(strcmp(buf, "# SEP HERO records v1\nCCC 999999\nMPZ 18400\nNEW 800\nZZZ 700\nABC 100\n") == 0);
+    {
+        char small[30];
+        memset(small, 'X', sizeof small);
+        len = records_format(r, n, small, 26);
+        CHECK(len == 25 && small[25] == '\0' && small[26] == 'X');
+        CHECK(strncmp(small, "# SEP HERO records v1\nCCC", 25) == 0);
+    }
     n = 0;
     CHECK(records_insert(r, &n, "ONE", 10) == 0 && n == 1);
 }

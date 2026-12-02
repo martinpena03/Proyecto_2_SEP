@@ -1798,6 +1798,9 @@ valor < 0 con el código de error (línea inválida, desorden, exceso o archivo 
 estático terminado en `' '`, separan las líneas con `strtok(buf, "
 ")` y leen cada línea
 con `sscanf` (`"%lu %lu %lu %lu"` para las notas, `"%3s %lu"` para los récords).
+`records_format` escribe cada récord con `snprintf("%s %lu
+")`, como `Records_Guardar()`
+(lámina 31), sin pasarse del buffer.
 
 **`RECORDS.TXT`:**
 

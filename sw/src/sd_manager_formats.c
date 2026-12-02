@@ -2,13 +2,14 @@
  * sd_manager_formats.c - Formatos de archivo de la microSD (SD_Manager, AC7).
  *
  * Proyecto 2 IEE2463 (SEP). Autores: grupo Sep Hero.
- * Fuente: lectura línea a línea con strtok() y sscanf() como en Records_Cargar() de la
- *   ayudantía "Guardar y leer datos en la microSD" (AC7, 02-11-2026, lámina 30); formatos
- *   e implementación propios (docs/MANUAL_IMPLEMENTACION.md §10.3).
+ * Fuente: ayudantía "Guardar y leer datos en la microSD" (AC7, 02-11-2026): lectura
+ *   línea a línea con strtok() y sscanf() como Records_Cargar() (lámina 30) y escritura
+ *   con snprintf() como Records_Guardar() (lámina 31); formatos e implementación propios
+ *   (docs/MANUAL_IMPLEMENTACION.md §10.3).
  *
- * Portable (solo libc: string.h y stdio.h para sscanf, sin printf): se prueba en el PC
- * (tests/test_logic.c, test_formats). La lectura y escritura física de la tarjeta está en
- * sd_manager.c (xilffs).
+ * Portable (solo libc: string.h, y stdio.h para sscanf y snprintf; sin printf): se prueba
+ * en el PC (tests/test_logic.c, test_formats). La lectura y escritura física de la
+ * tarjeta está en sd_manager.c (xilffs).
  *
  * strtok() modifica el texto que recorre (pone '\0' en cada separador) y los charts
  * embebidos son const: por eso los parsers copian primero el texto a g_txt, un buffer
@@ -72,10 +73,10 @@ int song_parse(const char *buf, u32 len, Song *song, Note *pool, u16 max)
     song->chart = pool;
     if (len > TXT_MAX) return SONG_ERR_SIZE;
 
-    /* strtok salta los separadores seguidos: las l�neas vac�as no llegan como token. */
+    /* strtok salta los separadores seguidos: las líneas vacías no llegan como token. */
     for (linea = strtok(txt_copy(buf, len), SEPS); linea != NULL; linea = strtok(NULL, SEPS)) {
         unsigned long t, lane, f, d;
-        char resto[2];                   /* primer car�cter tras los 4 n�meros ("#..." ok) */
+        char resto[2];                   /* primer carácter tras los 4 números ("#..." ok) */
         int k;
 
         linea = skip_spaces(linea);
@@ -92,7 +93,7 @@ int song_parse(const char *buf, u32 len, Song *song, Note *pool, u16 max)
             if (sscanf(linea + 4, "%lu %1s", &v, resto) != 1 || v == 0u || v > 999u) return SONG_ERR_LINE;
             song->bpm = (u16)v;
         } else {
-            /* Nota: 4 enteros; detr�s solo puede venir un comentario. */
+            /* Nota: 4 enteros; detrás solo puede venir un comentario. */
             k = sscanf(linea, "%lu %lu %lu %lu %1s", &t, &lane, &f, &d, resto);
             if (k < 4 || (k == 5 && resto[0] != '#')) return SONG_ERR_LINE;
             if (lane >= N_LANES)                       return SONG_ERR_LANE;
@@ -134,10 +135,10 @@ static int is_name_char(char c)
     return (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9');
 }
 
-/* Interpreta RECORDS.TXT como Records_Cargar() de la AC7: strtok separa las l�neas y
- * sscanf("%3s %lu") lee iniciales y puntaje. Ignora las l�neas inv�lidas (comentarios,
+/* Interpreta RECORDS.TXT como Records_Cargar() de la AC7: strtok separa las líneas y
+ * sscanf("%3s %lu") lee iniciales y puntaje. Ignora las líneas inválidas (comentarios,
  * iniciales que no son 3 caracteres A-Z/0-9, basura al final) y deja la tabla ordenada.
- * Devuelve la cantidad de r�cords (0..max). */
+ * Devuelve la cantidad de récords (0..max). */
 int records_parse(const char *buf, u32 len, Record *r, u8 max)
 {
     char *linea;
@@ -147,7 +148,7 @@ int records_parse(const char *buf, u32 len, Record *r, u8 max)
     if (max > MAX_RECORDS) max = (u8)MAX_RECORDS;
     if (len > TXT_MAX) len = TXT_MAX;                      /* RECORDS.TXT mide ~100 B */
     for (linea = strtok(txt_copy(buf, len), SEPS); linea != NULL; linea = strtok(NULL, SEPS)) {
-        char nombre[4];                  /* %3s: a lo m�s 3 letras + '\0' (no desborda) */
+        char nombre[4];                  /* %3s: a lo más 3 letras + '\0' (no desborda) */
         char resto[2];
         unsigned long p;
         if (sscanf(linea, "%3s %lu %1s", nombre, &p, resto) != 2) continue;
@@ -159,27 +160,28 @@ int records_parse(const char *buf, u32 len, Record *r, u8 max)
     return (int)n;
 }
 
-/* Serializa la tabla. Devuelve la cantidad de bytes escritos (sin '\0' final). */
+/* Suma a *used lo que escribió snprintf, sin pasarse del buffer: si el texto no cupo,
+ * snprintf devuelve el largo que habría tenido y deja el buffer lleno hasta max - 1. */
+static void add_used(u32 *used, int k, u32 max)
+{
+    if (k < 0) return;                                   /* error de formato: no suma */
+    if ((u32)k >= max - *used) *used = max - 1u;         /* truncado */
+    else                       *used += (u32)k;
+}
+
+/* Serializa la tabla como Records_Guardar() de la AC7 (lámina 31): una línea
+ * "NNN puntaje" por récord con snprintf. Devuelve la cantidad de bytes escritos, sin el
+ * '\0' final (que snprintf sí deja en el buffer); usa a lo más max - 1 bytes. */
 u32 records_format(const Record *r, u8 n, char *buf, u32 max)
 {
-    char line[24];
     u32 used = 0;
     u8 i;
-    const char *hdr = "# SEP HERO records v1\n";
 
-    if (r == NULL || buf == NULL) return 0;
-    while (*hdr && used < max) buf[used++] = *hdr++;
-    for (i = 0; i < n; i++) {
-        char *p = line;
-        const char *s;
-        *p++ = r[i].name[0];
-        *p++ = r[i].name[1];
-        *p++ = r[i].name[2];
-        *p++ = ' ';
-        p = fmt_u32(p, r[i].score);
-        *p++ = '\n';
-        *p = '\0';
-        for (s = line; *s && used < max; s++) buf[used++] = *s;
+    if (r == NULL || buf == NULL || max == 0u) return 0;
+    add_used(&used, snprintf(buf, max, "# SEP HERO records v1\n"), max);
+    for (i = 0; i < n && used < max - 1u; i++) {
+        add_used(&used, snprintf(buf + used, max - used, "%s %lu\n",
+                                 r[i].name, (unsigned long)r[i].score), max);
     }
     return used;
 }
